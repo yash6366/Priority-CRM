@@ -148,7 +148,12 @@ export function webServer({ storage, auth, origin, external = false, aiKey }) {
           const expensive = ["setup", "activate", "login", "password"].includes(
             x.action,
           );
-          if (expensive && !limit(req.socket.remoteAddress))
+          const source =
+            req.headers["x-forwarded-for"]?.split(",")[0].trim() ||
+            req.headers["x-real-ip"] ||
+            req.socket?.remoteAddress ||
+            "unknown";
+          if (expensive && !limit(source))
             return fail(429, "Please wait a minute before trying again.");
           if (expensive) working++;
           try {
