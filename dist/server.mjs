@@ -22008,7 +22008,9 @@ if (cmd === "recover") {
     console.log("Priority CRM " + uri.origin);
     void (async () => {
       if (!await auth.host())
-        console.log("One-time setup code (30 min) " + await auth.begin());
+        console.log(
+          "One-time setup code (30 min) " + await auth.begin(process.env.CRM_SETUP_CODE)
+        );
     })().catch((error62) => console.error("Owner setup check failed", error62.code || error62.name));
     console.log(
       "External APIs " + (process.env.CRM_EXTERNAL === "enabled" ? "enabled" : "disabled")
