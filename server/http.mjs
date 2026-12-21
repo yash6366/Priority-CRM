@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle } from "./handler.mjs";
 import { check } from "./meta.mjs";
+import { MAX } from "./agent.mjs";
 const staticDir = fileURLToPath(new URL("../dist/static/", import.meta.url));
 const files = new Map(
   Object.entries({
@@ -115,7 +116,7 @@ export function webServer({ storage, auth, origin, external = false, aiKey }) {
           path === "/api/voice" &&
           req.headers["content-type"] === "application/octet-stream";
         const limitSize = upload
-          ? 20000000
+          ? MAX
           : path === "/api/auth"
             ? 16000
             : 1000000;

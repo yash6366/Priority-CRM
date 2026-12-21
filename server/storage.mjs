@@ -19,7 +19,10 @@ function postgres(sql, values = []) {
   return { text: query, values };
 }
 
-export async function openStorage({ direct = false } = {}) {
+export async function openStorage({
+  direct = false,
+  max = Number(process.env.PG_POOL_MAX || 8),
+} = {}) {
   const connectionString = direct
     ? process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
     : process.env.DATABASE_URL;
@@ -30,7 +33,7 @@ export async function openStorage({ direct = false } = {}) {
     throw Error("Set CHANNEL_KEY to a base64 encoded 32-byte secret.");
   const pool = new Pool({
     connectionString,
-    max: Number(process.env.PG_POOL_MAX || 8),
+    max,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
     ssl: connectionString.includes("localhost") ? undefined : { rejectUnauthorized: true },

@@ -66,7 +66,7 @@ export function Login({ ready, done, business, count }) {
           </h1>
           <p>
             {first
-              ? "Use the setup code shown in your server terminal. The first account belongs to the business owner."
+              ? "Use the one-time setup code from your server or Vercel Function logs. The first account belongs to the business owner."
               : normal
                 ? "Sign in to your private workspace."
                 : "Use your employee invitation or the owner recovery code from the server."}

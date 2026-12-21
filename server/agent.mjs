@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { check } from "./meta.mjs";
-export const MAX = 20000000;
+export const MAX = 4000000;
 const types = {
   mp3: "audio/mpeg",
   mpeg: "audio/mpeg",
@@ -30,7 +30,7 @@ export function audioInfo(name, bytes) {
   };
   check(
     bytes.byteLength >= 32 && bytes.byteLength <= MAX,
-    "Use a recording of up to 20 MB.",
+    "Use a recording of up to 4 MB.",
   );
   check(
     Object.hasOwn(types, ext) &&

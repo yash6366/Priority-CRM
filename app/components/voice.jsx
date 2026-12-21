@@ -569,7 +569,7 @@ function Review({ call, lead }) {
                   <label className="dropaudio">
                     <Upload />
                     <b>Attach a recording</b>
-                    <span>From your phone or computer · max 20 MB</span>
+                    <span>From your phone or computer · max 4 MB</span>
                     <input
                       type="file"
                       accept={accept}
@@ -582,7 +582,7 @@ function Review({ call, lead }) {
                       <Audio blob={file} />
                       <button
                         className="primary"
-                        disabled={busy || file.size > 20000000}
+                        disabled={busy || file.size > 4000000}
                         onClick={() => act("upload", { consent }, file)}
                       >
                         Save audio · {(file.size / 1000000).toFixed(2)} MB

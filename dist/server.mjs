@@ -316,7 +316,10 @@ function postgres(sql, values = []) {
     query += " ON CONFLICT DO NOTHING";
   return { text: query, values };
 }
-async function openStorage({ direct = false } = {}) {
+async function openStorage({
+  direct = false,
+  max = Number(process.env.PG_POOL_MAX || 8)
+} = {}) {
   const connectionString = direct ? process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL : process.env.DATABASE_URL;
   if (!connectionString)
     throw Error("Set DATABASE_URL to the Neon pooled Postgres connection string.");
@@ -325,7 +328,7 @@ async function openStorage({ direct = false } = {}) {
     throw Error("Set CHANNEL_KEY to a base64 encoded 32-byte secret.");
   const pool = new Pool({
     connectionString,
-    max: Number(process.env.PG_POOL_MAX || 8),
+    max,
     idleTimeoutMillis: 3e4,
     connectionTimeoutMillis: 1e4,
     ssl: connectionString.includes("localhost") ? void 0 : { rejectUnauthorized: true }
@@ -20513,8 +20516,7 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
     );
     return { ok: true, token };
   };
-  const invite = async (id2, mail) => {
-    const code = secret();
+  const invite = async (id2, mail, code = secret()) => {
     await run(
       "INSERT INTO passes VALUES(?,?,?,?) ON CONFLICT(who) DO UPDATE SET digest=excluded.digest,email=excluded.email,expires=excluded.expires",
       id2,
@@ -20524,9 +20526,13 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
     );
     return code;
   };
-  const begin = async () => {
+  const begin = async (code) => {
     check2(!await host(), "Business already initialised.");
-    return invite("setup", "");
+    check2(
+      code === void 0 || typeof code === "string" && /^[a-zA-Z0-9_-]{32,80}$/.test(code),
+      "Use a setup code with 32\u201380 letters, numbers, underscores or hyphens."
+    );
+    return invite("setup", "", code || secret());
   };
   const recover = async () => {
     const h = await host();
@@ -20771,7 +20777,7 @@ async function studio({
 }
 
 // server/agent.mjs
-var MAX = 2e7;
+var MAX = 4e6;
 var types2 = {
   mp3: "audio/mpeg",
   mpeg: "audio/mpeg",
@@ -20795,7 +20801,7 @@ function audioInfo(name, bytes2) {
   };
   check2(
     bytes2.byteLength >= 32 && bytes2.byteLength <= MAX,
-    "Use a recording of up to 20 MB."
+    "Use a recording of up to 4 MB."
   );
   check2(
     Object.hasOwn(types2, ext) && valid2[ext === "mpeg" ? "mp3" : ext === "mp4" ? "m4a" : ext],
@@ -21903,7 +21909,7 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
         const actor = await auth2.principal(token);
         if (!actor && path !== "/api/auth") return fail(401, "Sign in again.");
         const upload = path === "/api/voice" && req.headers["content-type"] === "application/octet-stream";
-        const limitSize = upload ? 2e7 : path === "/api/auth" ? 16e3 : 1e6;
+        const limitSize = upload ? MAX : path === "/api/auth" ? 16e3 : 1e6;
         if (Number(req.headers["content-length"]) > limitSize)
           return fail(413, "Input exceeds the size limit.");
         if (!upload && !/^application\/json(;|$)/.test(req.headers["content-type"] || ""))

@@ -82,8 +82,7 @@ export function accounts(
     );
     return { ok: true, token };
   };
-  const invite = async (id, mail) => {
-    const code = secret();
+  const invite = async (id, mail, code = secret()) => {
     await run(
       "INSERT INTO passes VALUES(?,?,?,?) ON CONFLICT(who) DO UPDATE SET digest=excluded.digest,email=excluded.email,expires=excluded.expires",
       id,
@@ -93,9 +92,14 @@ export function accounts(
     );
     return code;
   };
-  const begin = async () => {
+  const begin = async (code) => {
     check(!(await host()), "Business already initialised.");
-    return invite("setup", "");
+    check(
+      code === undefined ||
+        (typeof code === "string" && /^[a-zA-Z0-9_-]{32,80}$/.test(code)),
+      "Use a setup code with 32–80 letters, numbers, underscores or hyphens.",
+    );
+    return invite("setup", "", code || secret());
   };
   const recover = async () => {
     const h = await host();
