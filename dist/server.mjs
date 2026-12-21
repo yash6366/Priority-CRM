@@ -21953,7 +21953,12 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
         send(200, result);
       } catch (e) {
         if (e.safe) return fail(400, e.message);
-        if (e.name === "ZodError" || e.name === "SyntaxError")
+        if (e.name === "ZodError") {
+          if (e.issues?.some((issue2) => issue2.path.includes("email")))
+            return fail(400, "Enter a valid email address.");
+          return fail(400, "Check the form fields and try again.");
+        }
+        if (e.name === "SyntaxError")
           return fail(400, "Check the form fields and try again.");
         console.error("Request error", e.code || e.name);
         fail(
