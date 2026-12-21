@@ -198,7 +198,12 @@ export function webServer({ storage, auth, origin, external = false, aiKey }) {
         }
         if (e.name === "SyntaxError")
           return fail(400, "Check the form fields and try again.");
-        console.error("Request error", e.code || e.name);
+        console.error("Request error", {
+          code: e.code || "",
+          name: e.name || "Error",
+          message: e.message || "Unknown request error",
+          path,
+        });
         fail(
           500,
           "Request interrupted. Refresh to check the result before retrying.",

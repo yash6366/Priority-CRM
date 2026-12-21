@@ -1226,10 +1226,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema3) {
   return mergeDefs(schema3._zod.def);
 }
-function getElementAtPath(obj, path) {
-  if (!path)
+function getElementAtPath(obj, path2) {
+  if (!path2)
     return obj;
-  return path.reduce((acc, key) => acc?.[key], obj);
+  return path2.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys2 = Object.keys(promisesObj);
@@ -1569,11 +1569,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path, issues) {
+function prefixIssues(path2, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path);
+    iss.path.unshift(path2);
     return iss;
   });
 }
@@ -2035,16 +2035,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path = []) => {
+  const processError = (error63, path2 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path2, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else {
-        const fullpath = [...path, ...issue2.path];
+        const fullpath = [...path2, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -2083,17 +2083,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path = []) => {
+  const processError = (error63, path2 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path2, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path2, ...issue2.path]);
       } else {
-        const fullpath = [...path, ...issue2.path];
+        const fullpath = [...path2, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -2132,8 +2132,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path) {
+  const path2 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path2) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -19271,13 +19271,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path = ref.slice(1).split("/").filter(Boolean);
-  if (path.length === 0) {
+  const path2 = ref.slice(1).split("/").filter(Boolean);
+  if (path2.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path[0] === defsKey) {
-    const key = path[1] === void 0 ? void 0 : decodeJSONPointerSegment(path[1]);
+  if (path2[0] === defsKey) {
+    const key = path2[1] === void 0 ? void 0 : decodeJSONPointerSegment(path2[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -20149,8 +20149,8 @@ function publicImage(url2) {
   );
   return img.href;
 }
-async function graph(token, path, query = {}, payload) {
-  const u = new URL("https://graph.facebook.com/" + VERSION + "/" + path);
+async function graph(token, path2, query = {}, payload) {
+  const u = new URL("https://graph.facebook.com/" + VERSION + "/" + path2);
   for (const [key, val] of Object.entries(query)) u.searchParams.set(key, val);
   const res = await fetch(u.href, {
     method: payload ? "POST" : "GET",
@@ -20808,12 +20808,12 @@ var keys = [
   "evidence"
 ];
 var schema2 = external_exports.object(Object.fromEntries(keys.map((k) => [k, external_exports.string().trim().max(1800)]))).strict();
-async function ai(env, path, body3) {
+async function ai(env, path2, body3) {
   check2(
     env.OPENAI_API_KEY,
     "The owner needs to connect OpenAI before using the AI agent."
   );
-  const res = await fetch("https://api.openai.com/v1/" + path, {
+  const res = await fetch("https://api.openai.com/v1/" + path2, {
     headers: {
       Authorization: "Bearer " + env.OPENAI_API_KEY,
       ...body3 instanceof FormData ? {} : { "Content-Type": "application/json" }
@@ -20907,10 +20907,10 @@ function validateLine(raw) {
   delete c.agents;
   return c;
 }
-async function request(c, path, body3) {
+async function request(c, path2, body3) {
   const host = c.region === "India" ? "api.in.exotel.com" : "api.exotel.com";
   const res = await fetch(
-    "https://" + host + "/v1/Accounts/" + c.sid + "/" + path,
+    "https://" + host + "/v1/Accounts/" + c.sid + "/" + path2,
     {
       method: body3 ? "POST" : "GET",
       redirect: "error",
@@ -21876,8 +21876,8 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
       try {
         if (req.headers.host !== new URL(origin).host)
           return fail(403, "Use the configured CRM address.");
-        const { pathname: path, searchParams: q } = new URL(req.url, origin);
-        const file2 = path === "/" ? "/index.html" : path;
+        const { pathname: path2, searchParams: q } = new URL(req.url, origin);
+        const file2 = path2 === "/" ? "/index.html" : path2;
         if (["GET", "HEAD"].includes(req.method) && files.has(file2)) {
           if (file2 === "/whatsapp-receiver.mjs")
             headers["Content-Disposition"] = 'attachment; filename="whatsapp-receiver.mjs"';
@@ -21887,15 +21887,15 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
             files.get(file2)
           );
         }
-        if (req.method !== "POST" || !["/api/auth", "/api/crm", "/api/voice"].includes(path))
+        if (req.method !== "POST" || !["/api/auth", "/api/crm", "/api/voice"].includes(path2))
           return fail(404, "Not found.");
         if (req.headers.origin !== origin || req.headers["x-priority"] !== "1")
           return fail(403, "Reload this CRM at its configured address.");
         const token = (req.headers.cookie || "").split(";").map((s) => s.trim()).find((s) => s.startsWith(cookie + "="))?.slice(cookie.length + 1) || "";
         const actor = await auth2.principal(token);
-        if (!actor && path !== "/api/auth") return fail(401, "Sign in again.");
-        const upload = path === "/api/voice" && req.headers["content-type"] === "application/octet-stream";
-        const limitSize = upload ? MAX : path === "/api/auth" ? 16e3 : 1e6;
+        if (!actor && path2 !== "/api/auth") return fail(401, "Sign in again.");
+        const upload = path2 === "/api/voice" && req.headers["content-type"] === "application/octet-stream";
+        const limitSize = upload ? MAX : path2 === "/api/auth" ? 16e3 : 1e6;
         if (Number(req.headers["content-length"]) > limitSize)
           return fail(413, "Input exceeds the size limit.");
         if (!upload && !/^application\/json(;|$)/.test(req.headers["content-type"] || ""))
@@ -21913,7 +21913,7 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
           x && typeof x === "object" && !Array.isArray(x),
           "Invalid input."
         );
-        if (path === "/api/auth") {
+        if (path2 === "/api/auth") {
           const expensive = ["setup", "activate", "login", "password"].includes(
             x.action
           );
@@ -21932,7 +21932,7 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
           }
         }
         if (!await auth2.principal(token)) return fail(401, "Sign in again.");
-        if (path === "/api/voice") x.op = "voice";
+        if (path2 === "/api/voice") x.op = "voice";
         else check2(x.op !== "voice", "Use call settings.");
         check2(
           external || (x.op === "voice" ? localCalls.includes(x.action) : localOps.includes(x.op)),
@@ -21960,7 +21960,12 @@ function webServer({ storage: storage2, auth: auth2, origin, external = false, a
         }
         if (e.name === "SyntaxError")
           return fail(400, "Check the form fields and try again.");
-        console.error("Request error", e.code || e.name);
+        console.error("Request error", {
+          code: e.code || "",
+          name: e.name || "Error",
+          message: e.message || "Unknown request error",
+          path
+        });
         fail(
           500,
           "Request interrupted. Refresh to check the result before retrying."
