@@ -47,9 +47,14 @@ export default async function handler(req, res) {
       });
       servers.set(origin, server);
     }
-    server.emit("request", req, res);
+    const handleRequest = server.listeners("request")[0];
+    await handleRequest(req, res);
   } catch (error) {
-    console.error("Vercel function initialization failed", error.code || error.name);
+    console.error("Vercel function initialization failed", {
+      code: error.code || "",
+      name: error.name,
+      message: error.message,
+    });
     if (!res.headersSent && !res.writableEnded) {
       res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ error: "Server initialization failed." }));
