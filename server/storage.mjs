@@ -75,6 +75,10 @@ export async function openStorage({
   for (const file of (await readdir(schema)).filter((name) => /^\d+.*\.sql$/.test(name)).sort()) {
     if ((await db.prepare("SELECT 1 FROM migrations WHERE file=?").bind(file).first())) continue;
     await transaction(async () => {
+      // Vercel may start several function instances against a fresh database.
+      // Serialize schema changes and recheck after acquiring the transaction lock.
+      await query("SELECT pg_advisory_xact_lock(1347568468, 1)");
+      if ((await db.prepare("SELECT 1 FROM migrations WHERE file=?").bind(file).first())) return;
       const statements = (await readFile(join(schema, file), "utf8")).split(";").map((s) => s.trim()).filter(Boolean);
       for (const statement of statements) await query(statement);
       await query("INSERT INTO migrations VALUES(?)", [file]);

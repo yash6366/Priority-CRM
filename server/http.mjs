@@ -64,6 +64,7 @@ export function webServer({ storage, auth, origin, external = false, aiKey }) {
   return http.createServer(
     { requestTimeout: 90000, headersTimeout: 15000 },
     async (req, res) => {
+      let path = "";
       const headers = {
         "Cache-Control": "no-store",
         "Cross-Origin-Resource-Policy": "same-origin",
@@ -85,7 +86,8 @@ export function webServer({ storage, auth, origin, external = false, aiKey }) {
       try {
         if (req.headers.host !== new URL(origin).host)
           return fail(403, "Use the configured CRM address.");
-        const { pathname: path, searchParams: q } = new URL(req.url, origin);
+        const { pathname, searchParams: q } = new URL(req.url, origin);
+        path = pathname;
         const file = path === "/" ? "/index.html" : path;
         if (["GET", "HEAD"].includes(req.method) && files.has(file)) {
           if (file === "/whatsapp-receiver.mjs")

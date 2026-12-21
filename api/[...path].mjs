@@ -9,7 +9,7 @@ const servers = new Map();
 
 async function runtime() {
   if (!runtimePromise) {
-    runtimePromise = (async () => {
+    const pending = (async () => {
       const config = JSON.parse(
         await readFile(new URL("../client.json", import.meta.url), "utf8"),
       );
@@ -22,6 +22,13 @@ async function runtime() {
         auth,
       };
     })();
+    runtimePromise = pending;
+    try {
+      return await pending;
+    } catch (error) {
+      if (runtimePromise === pending) runtimePromise = undefined;
+      throw error;
+    }
   }
   return runtimePromise;
 }
