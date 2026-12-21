@@ -92,15 +92,6 @@ export function accounts(
     );
     return code;
   };
-  const begin = async (code) => {
-    check(!(await host()), "Business already initialised.");
-    check(
-      code === undefined ||
-        (typeof code === "string" && /^[a-zA-Z0-9_-]{32,80}$/.test(code)),
-      "Use a setup code with 32–80 letters, numbers, underscores or hyphens.",
-    );
-    return invite("setup", "", code || secret());
-  };
   const recover = async () => {
     const h = await host();
     check(h, "Run first-time setup.");
@@ -134,10 +125,7 @@ export function accounts(
       return { ok: true, token: null };
     }
     if (x.action === "setup") {
-      check(
-        !(await host()) && (await getCode(x.code)).who === "setup",
-        "This business has already been set up.",
-      );
+      check(!(await host()), "This business has already been set up.");
       const mail = email(x.email);
       let profile;
       try {
@@ -153,7 +141,7 @@ export function accounts(
       const h = await hash(x.password);
       return transaction(async () => {
         check(
-          !(await host()) && (await getCode(x.code)).who === "setup",
+          !(await host()),
           "Setup already completed.",
         );
         const id = "owner_" + randomUUID(),
@@ -181,7 +169,6 @@ export function accounts(
             now,
           );
         }
-        await run("DELETE FROM passes WHERE who='setup'");
         await audit(mail, "Initialised private workspace");
         return session(id);
       });
@@ -261,5 +248,5 @@ export function accounts(
     }
     throw new Problem("Unknown account action.");
   };
-  return { execute, principal, begin, recover, host };
+  return { execute, principal, recover, host };
 }

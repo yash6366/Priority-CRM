@@ -20524,14 +20524,6 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
     );
     return code;
   };
-  const begin = async (code) => {
-    check2(!await host(), "Business already initialised.");
-    check2(
-      code === void 0 || typeof code === "string" && /^[a-zA-Z0-9_-]{32,80}$/.test(code),
-      "Use a setup code with 32\u201380 letters, numbers, underscores or hyphens."
-    );
-    return invite("setup", "", code || secret());
-  };
   const recover = async () => {
     const h = await host();
     check2(h, "Run first-time setup.");
@@ -20565,10 +20557,7 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
       return { ok: true, token: null };
     }
     if (x.action === "setup") {
-      check2(
-        !await host() && (await getCode(x.code)).who === "setup",
-        "This business has already been set up."
-      );
+      check2(!await host(), "This business has already been set up.");
       const mail = email3(x.email);
       let profile;
       try {
@@ -20584,7 +20573,7 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
       const h = await hash2(x.password);
       return transaction(async () => {
         check2(
-          !await host() && (await getCode(x.code)).who === "setup",
+          !await host(),
           "Setup already completed."
         );
         const id2 = "owner_" + randomUUID(), now = Date.now();
@@ -20611,7 +20600,6 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
             now
           );
         }
-        await run("DELETE FROM passes WHERE who='setup'");
         await audit(mail, "Initialised private workspace");
         return session(id2);
       });
@@ -20689,7 +20677,7 @@ function accounts({ db, transaction }, starter = { business: "", workflows: [] }
     }
     throw new Problem("Unknown account action.");
   };
-  return { execute, principal, begin, recover, host };
+  return { execute, principal, recover, host };
 }
 
 // server/http.mjs
@@ -22007,10 +21995,7 @@ if (cmd === "recover") {
   server.listen(port, host, () => {
     console.log("Priority CRM " + uri.origin);
     void (async () => {
-      if (!await auth.host())
-        console.log(
-          "One-time setup code (30 min) " + await auth.begin(process.env.CRM_SETUP_CODE)
-        );
+      if (!await auth.host()) console.log("First account setup is available.");
     })().catch((error62) => console.error("Owner setup check failed", error62.code || error62.name));
     console.log(
       "External APIs " + (process.env.CRM_EXTERNAL === "enabled" ? "enabled" : "disabled")

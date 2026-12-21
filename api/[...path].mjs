@@ -17,11 +17,6 @@ async function runtime() {
         max: Number(process.env.PG_POOL_MAX || 1),
       });
       const auth = accounts(storage, starterSettings(config));
-      if (!(await auth.host())) {
-        const code = await auth.begin(process.env.CRM_SETUP_CODE);
-        if (!process.env.CRM_SETUP_CODE)
-          console.log("One-time Vercel setup code (30 min) " + code);
-      }
       return {
         storage,
         auth,

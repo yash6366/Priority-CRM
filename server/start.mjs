@@ -41,11 +41,7 @@ if (cmd === "recover") {
   server.listen(port, host, () => {
     console.log("Priority CRM " + uri.origin);
     void (async () => {
-      if (!(await auth.host()))
-        console.log(
-          "One-time setup code (30 min) " +
-            (await auth.begin(process.env.CRM_SETUP_CODE)),
-        );
+      if (!(await auth.host())) console.log("First account setup is available.");
     })().catch((error) => console.error("Owner setup check failed", error.code || error.name));
     console.log(
       "External APIs " +

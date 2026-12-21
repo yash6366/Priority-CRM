@@ -66,7 +66,7 @@ export function Login({ ready, done, business, count }) {
           </h1>
           <p>
             {first
-              ? "Use the one-time setup code from your server or Vercel Function logs. The first account belongs to the business owner."
+              ? "Create the first account for this workspace. It will become the business owner."
               : normal
                 ? "Sign in to your private workspace."
                 : "Use your employee invitation or the owner recovery code from the server."}
@@ -100,7 +100,7 @@ export function Login({ ready, done, business, count }) {
               </Field>
             </>
           )}
-          {!normal &&
+          {!normal && !first &&
             field("code", first ? "Setup code" : "One-time code", "password", {
               autoComplete: "one-time-code",
             })}
