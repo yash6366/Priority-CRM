@@ -29,8 +29,6 @@ export async function openStorage({
   if (!connectionString)
     throw Error("Set DATABASE_URL to the Neon pooled Postgres connection string.");
   const channelKey = process.env.CHANNEL_KEY || "";
-  if (Buffer.from(channelKey, "base64").length !== 32)
-    throw Error("Set CHANNEL_KEY to a base64 encoded 32-byte secret.");
   const pool = new Pool({
     connectionString,
     max,

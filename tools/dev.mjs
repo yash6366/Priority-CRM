@@ -1,5 +1,4 @@
-import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // Development uses the configured Neon branch. External integrations remain blocked.
@@ -11,13 +10,10 @@ process.env.CRM_ORIGIN = process.env.CRM_ORIGIN || "http://127.0.0.1:" + port;
 process.env.CRM_EXTERNAL = "disabled";
 if (!process.env.CHANNEL_KEY) {
   const keyPath = join(process.cwd(), ".dev-data", "channel.key");
-  await mkdir(join(process.cwd(), ".dev-data"), { recursive: true });
   try {
     process.env.CHANNEL_KEY = (await readFile(keyPath, "utf8")).trim();
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    process.env.CHANNEL_KEY = randomBytes(32).toString("base64");
-    await writeFile(keyPath, process.env.CHANNEL_KEY, { flag: "wx" });
   }
 }
 await import("./build.mjs");

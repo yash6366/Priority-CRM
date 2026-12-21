@@ -324,8 +324,6 @@ async function openStorage({
   if (!connectionString)
     throw Error("Set DATABASE_URL to the Neon pooled Postgres connection string.");
   const channelKey = process.env.CHANNEL_KEY || "";
-  if (Buffer.from(channelKey, "base64").length !== 32)
-    throw Error("Set CHANNEL_KEY to a base64 encoded 32-byte secret.");
   const pool = new Pool({
     connectionString,
     max,
@@ -21374,8 +21372,8 @@ var as64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
 var from64 = (s) => Uint8Array.from(atob(s), (v) => v.charCodeAt(0));
 async function vault(env, channel, value, read = false) {
   check2(
-    env.CHANNEL_KEY,
-    "The server needs a CHANNEL_KEY secret before connecting accounts."
+    env.CHANNEL_KEY && Buffer.from(env.CHANNEL_KEY, "base64").length === 32,
+    "Set CHANNEL_KEY to a base64 encoded 32-byte secret before connecting accounts."
   );
   const key = await crypto.subtle.importKey(
     "raw",
